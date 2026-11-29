@@ -138,6 +138,8 @@ function recipientHelp() {
 }
 
 function render() {
+  const hasMessagingSettings = Boolean($("#messaging-app"));
+  if (!hasMessagingSettings) state.messagingApp = "whatsapp";
   const history = safeHistory();
   const app = appLabels[state.messagingApp] || appLabels.whatsapp;
   const target = selectedTarget().trim();
@@ -145,30 +147,40 @@ function render() {
   $("#today-label").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date()).toUpperCase();
   $("#place-preview").textContent = state.place.trim() || "Add a place";
   $("#place-card-value").textContent = state.place.trim() || "Add a place";
-  $("#family-card-value").textContent = destination;
   $("#connection-dot").classList.add("online");
-  $("#connection-label").textContent = `${app} selected`;
-  $("#arrival-description").textContent = target ? `Open ${destination} with your check-in.` : `Save a ${state.recipientMode === "group" ? "group" : "person"} in Settings to open it here.`;
-  $("#button-hint").textContent = !target && !(state.messagingApp === "whatsapp" && state.recipientMode === "group")
-    ? "Choose a destination in Settings first."
-    : state.messagingApp === "whatsapp" && state.recipientMode === "group" && target
-      ? "Your group opens directly. Paste the copied check-in and tap Send."
-      : state.messagingApp === "whatsapp" && state.recipientMode === "group"
-        ? "WhatsApp opens with the check-in ready. Choose your group and tap Send."
-        : state.messagingApp === "telegram" && state.recipientMode === "group" && /(?:t\.me\/(?:\+|joinchat\/))/i.test(target)
-          ? "Your group opens directly. Paste the copied check-in and tap Send."
-          : state.messagingApp === "messages"
-            ? "Your message draft opens in Messages. Review it, then tap Send."
-            : `Your ${app} chat opens with the check-in ready. Tap Send there.`;
-  $("#send-button").setAttribute("aria-label", `Open ${destination} with an arrival update`);
-  $("#messaging-app").value = state.messagingApp;
-  $("#target-fields").innerHTML = recipientFieldMarkup();
-  $("#recipient-note").textContent = recipientHelp();
+  if (hasMessagingSettings) {
+    $("#family-card-value").textContent = destination;
+    $("#connection-label").textContent = `${app} selected`;
+    $("#arrival-description").textContent = target ? `Open ${destination} with your check-in.` : `Save a ${state.recipientMode === "group" ? "group" : "person"} in Settings to open it here.`;
+    $("#button-hint").textContent = !target && !(state.messagingApp === "whatsapp" && state.recipientMode === "group")
+      ? "Choose a destination in Settings first."
+      : state.messagingApp === "whatsapp" && state.recipientMode === "group" && target
+        ? "Your group opens directly. Paste the copied check-in and tap Send."
+        : state.messagingApp === "whatsapp" && state.recipientMode === "group"
+          ? "WhatsApp opens with the check-in ready. Choose your group and tap Send."
+          : state.messagingApp === "telegram" && state.recipientMode === "group" && /(?:t\.me\/(?:\+|joinchat\/))/i.test(target)
+            ? "Your group opens directly. Paste the copied check-in and tap Send."
+            : state.messagingApp === "messages"
+              ? "Your message draft opens in Messages. Review it, then tap Send."
+              : `Your ${app} chat opens with the check-in ready. Tap Send there.`;
+    $("#send-button").setAttribute("aria-label", `Open ${destination} with an arrival update`);
+    $("#messaging-app").value = state.messagingApp;
+    $("#target-fields").innerHTML = recipientFieldMarkup();
+    $("#recipient-note").textContent = recipientHelp();
+  } else {
+    $("#family-card-value").textContent = state.recipientMode === "group" ? "Family WhatsApp group" : state.homeNumber ? `+${state.homeNumber}` : "Choose a contact";
+    $("#connection-label").textContent = "WhatsApp is ready";
+    $("#arrival-description").textContent = state.recipientMode === "group" ? "Open your family group in WhatsApp with the check-in ready." : "Open a WhatsApp chat with your check-in ready to send.";
+    $("#button-hint").textContent = state.recipientMode === "group" ? "Choose WhatsApp, then your family group. Tap Send there." : state.homeNumber ? "Your saved WhatsApp chat opens. Tap Send there." : "Choose a contact in WhatsApp, then tap Send.";
+    $("#contact-fields").hidden = state.recipientMode !== "contact";
+    $("#recipient-note").textContent = state.recipientMode === "group" ? "Choose your family group in WhatsApp, then tap Send." : "Enter one person’s number to open that WhatsApp chat directly.";
+    $("#home-number").value = state.homeNumber || "";
+  }
+  $("#sender-name").value = state.name || "";
   $("#group-mode").classList.toggle("active", state.recipientMode === "group");
   $("#group-mode").setAttribute("aria-pressed", String(state.recipientMode === "group"));
   $("#contact-mode").classList.toggle("active", state.recipientMode === "contact");
   $("#contact-mode").setAttribute("aria-pressed", String(state.recipientMode === "contact"));
-  $("#sender-name").value = state.name || "";
   $("#place-input").value = state.place || "";
   setToggle($("#place-toggle"), state.includePlace);
   setToggle($("#time-toggle"), state.includeTime);
@@ -258,6 +270,15 @@ async function openCheckIn() {
 $("#send-button").addEventListener("click", openCheckIn);
 
 function saveHomeChat() {
+  if (!$("#target-value")) {
+    const number = $("#home-number").value.replace(/\D/g, "");
+    if (number && (number.length < 7 || number.length > 15)) { showToast("Enter a phone number with country code, or leave it blank to choose a chat."); return; }
+    state.name = $("#sender-name").value.trim().slice(0, 40);
+    state.homeNumber = number;
+    saveState();
+    showToast(number ? "Your WhatsApp chat is saved." : "You’ll choose a WhatsApp chat each time.");
+    return;
+  }
   const raw = $("#target-value").value.trim();
   let value = raw;
   if (state.messagingApp === "whatsapp" && state.recipientMode === "contact") {
@@ -294,10 +315,10 @@ function saveHomeChat() {
   showToast("Your messaging destination is saved on this phone.");
 }
 $("#save-home-chat").addEventListener("click", saveHomeChat);
-$("#messaging-app").addEventListener("change", () => { state.messagingApp = $("#messaging-app").value; saveState(); });
+if ($("#messaging-app")) $("#messaging-app").addEventListener("change", () => { state.messagingApp = $("#messaging-app").value; saveState(); });
 $("#group-mode").addEventListener("click", () => { state.recipientMode = "group"; saveState(); });
 $("#contact-mode").addEventListener("click", () => { state.recipientMode = "contact"; saveState(); });
-$("#target-fields").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); saveHomeChat(); } });
+if ($("#target-fields")) $("#target-fields").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); saveHomeChat(); } });
 $("#sender-name").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); saveHomeChat(); } });
 
 function savePlace() {
