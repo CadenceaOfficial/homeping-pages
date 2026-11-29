@@ -32,6 +32,7 @@ if (!["group", "contact"].includes(state.recipientMode)) state.recipientMode = s
 if (!["prefill", "direct"].includes(state.whatsappGroupMode)) state.whatsappGroupMode = "prefill";
 let installPrompt = null;
 let toastTimer;
+let revealHouseholdCode = false;
 
 const $ = (selector) => document.querySelector(selector);
 const screens = ["home", "activity", "settings"];
@@ -138,7 +139,7 @@ function targetSummary() {
 function recipientFieldMarkup() {
   const isGroup = state.recipientMode === "group";
   if (state.messagingApp === "cadify") {
-    return `<div class="push-setup-fields"><label class="field-label" for="push-server-url">Cadify notification server</label><input class="text-input" id="push-server-url" type="url" inputmode="url" maxlength="180" value="${escapeHtml(state.pushServerUrl)}" placeholder="https://your-cadify-server.example" autocomplete="url" /><label class="field-label" for="push-invite-code">Household setup code</label><input class="text-input" id="push-invite-code" type="password" maxlength="100" value="${escapeHtml(state.pushInviteCode)}" placeholder="Shared with your family" autocomplete="off" /><label class="field-label" for="push-member-name">This phone’s name</label><input class="text-input" id="push-member-name" type="text" maxlength="40" value="${escapeHtml(state.pushMemberName || state.name)}" placeholder="e.g. Mum’s phone" autocomplete="off" /><div class="push-actions"><button class="secondary-button" type="button" data-push-action="enable">Enable on this phone</button><button class="secondary-button" type="button" data-push-action="disable">Turn off on this phone</button><button class="secondary-button" type="button" data-push-action="check">Check family phones</button></div><p class="form-note push-status" id="push-status" aria-live="polite">Each family phone needs Cadify installed and notifications allowed.</p></div>`;
+    return `<div class="push-setup-fields"><label class="field-label" for="push-server-url">Cadify notification server</label><input class="text-input" id="push-server-url" type="url" inputmode="url" maxlength="180" value="${escapeHtml(state.pushServerUrl)}" placeholder="https://your-cadify-server.example" autocomplete="url" /><label class="field-label" for="push-invite-code">Household setup code</label><div class="household-code-row"><input class="text-input" id="push-invite-code" type="${revealHouseholdCode ? "text" : "password"}" maxlength="100" value="${escapeHtml(state.pushInviteCode)}" placeholder="Create a household or enter a family code" autocomplete="off" /><button class="secondary-button code-visibility" type="button" data-push-action="reveal-code">${revealHouseholdCode ? "Hide" : "Show"}</button></div><div class="household-code-tools"><button class="secondary-button" type="button" data-push-action="create-household">Create my household</button><button class="secondary-button" type="button" data-push-action="copy-code" ${state.pushInviteCode ? "" : "disabled"}>Copy code</button></div><p class="form-note">Create a private household, then share its code only with your family. Or enter a code they shared with you.</p><label class="field-label" for="push-member-name">This phone’s name</label><input class="text-input" id="push-member-name" type="text" maxlength="40" value="${escapeHtml(state.pushMemberName || state.name)}" placeholder="e.g. Mum’s phone" autocomplete="off" /><div class="push-actions"><button class="secondary-button" type="button" data-push-action="enable">Enable on this phone</button><button class="secondary-button" type="button" data-push-action="disable">Turn off on this phone</button><button class="secondary-button" type="button" data-push-action="check">Check family phones</button></div><p class="form-note push-status" id="push-status" aria-live="polite">Each family phone needs Cadify installed and notifications allowed.</p></div>`;
   }
   if (state.messagingApp === "whatsapp") {
     if (isGroup) {
@@ -337,6 +338,33 @@ async function checkCadifyHousehold() {
     setPushStatus(`${status.memberCount} family phone${status.memberCount === 1 ? "" : "s"} currently enabled.`);
   } catch (error) {
     setPushStatus(error.message, true);
+  }
+}
+
+async function createCadifyHousehold() {
+  saveCadifySettings({ renderPage: false });
+  setPushStatus("Creating your private household…");
+  try {
+    const result = await cadifyApi("/api/households", { method: "POST", body: {} });
+    if (typeof result.inviteCode !== "string" || result.inviteCode.length < 16) throw new Error("The server couldn’t create a household code. Try again.");
+    state.pushInviteCode = result.inviteCode;
+    revealHouseholdCode = true;
+    persistState();
+    render();
+    setPushStatus("Household created. Save this code and share it only with your family.");
+  } catch (error) {
+    setPushStatus(error.message || "Cadify couldn’t create your household.", true);
+  }
+}
+
+async function copyHouseholdCode() {
+  saveCadifySettings({ renderPage: false });
+  if (!state.pushInviteCode) { setPushStatus("Create a household or enter a family code first.", true); return; }
+  try {
+    await navigator.clipboard.writeText(state.pushInviteCode);
+    setPushStatus("Household code copied. Share it privately with your family.");
+  } catch {
+    setPushStatus("Couldn’t copy the code. Show it and copy it manually.", true);
   }
 }
 
@@ -539,13 +567,16 @@ if ($("#messaging-app")) $("#messaging-app").addEventListener("change", () => { 
 $("#group-mode").addEventListener("click", () => { state.recipientMode = "group"; saveState(); });
 $("#contact-mode").addEventListener("click", () => { state.recipientMode = "contact"; saveState(); });
 if ($("#target-fields")) {
-  $("#target-fields").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); saveHomeChat(); } });
+  $("#target-fields").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); if (state.messagingApp === "cadify") saveCadifySettings(); else saveHomeChat(); } });
   $("#target-fields").addEventListener("click", (event) => {
     const pushButton = event.target.closest("[data-push-action]");
     if (pushButton) {
       if (pushButton.dataset.pushAction === "enable") void enableCadifyNotifications();
       else if (pushButton.dataset.pushAction === "disable") void disableCadifyNotifications();
       else if (pushButton.dataset.pushAction === "check") void checkCadifyHousehold();
+      else if (pushButton.dataset.pushAction === "create-household") void createCadifyHousehold();
+      else if (pushButton.dataset.pushAction === "copy-code") void copyHouseholdCode();
+      else if (pushButton.dataset.pushAction === "reveal-code") { saveCadifySettings({ renderPage: false }); revealHouseholdCode = !revealHouseholdCode; render(); }
       return;
     }
     const button = event.target.closest("[data-whatsapp-group-mode]");

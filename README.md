@@ -8,10 +8,10 @@ Open [Cadify on GitHub Pages](https://cadenceaofficial.github.io/homeping-pages/
 
 ## Send a check-in
 
-Choose Cadify notifications, WhatsApp, Telegram, or Messages in Settings. Cadify sends a push notification to registered family phones; each phone opts in once. On iPhone, add Cadify to the Home Screen before enabling notifications. The household setup code is stored locally in `.cadify-invite-code` and must only be shared with family members.
+Choose Cadify notifications, WhatsApp, Telegram, or Messages in Settings. To set up Cadify notifications, the first family member taps **Create my household**, then privately shares the generated code with family members. Each family phone enters that code and enables notifications once. Cadify keeps each household separate; the server stores a one-way hash of each code. No account or email is required. On iPhone, add Cadify to the Home Screen before enabling notifications.
 
 WhatsApp group check-ins open with the message prepared so you can select the group and tap **Send**. Opening a saved WhatsApp group invite link directly is also available, but WhatsApp does not support prefilled message text for a particular group through web links, so that route copies the text for pasting. Telegram public chats and WhatsApp contacts can open with a prepared message. Messages opens a text draft. Review the check-in and tap **Send** in the messaging app.
 
-Cadify push uses a Cloudflare Worker and D1 database at the free-tier endpoint configured in the app. Private VAPID and household keys are stored as Worker secrets and are not committed to this repository.
+Cadify push uses a Cloudflare Worker and D1 database at the free-tier endpoint configured in the app. The original developer household code remains in a local-only ignored file for compatibility; public users create their own codes in the app. Private VAPID keys and the original household code are not committed to this repository.
 
 Saved place, time, exact-location, and dark-theme settings are stored on the device. Exact location is off by default.

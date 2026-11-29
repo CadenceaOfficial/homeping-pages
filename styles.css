@@ -68,6 +68,10 @@ button,a,select,[role="switch"]{-webkit-tap-highlight-color:transparent;touch-ac
 .push-setup-fields{display:grid;gap:8px;margin-top:14px}
 .push-setup-fields .field-label:not(:first-child){margin-top:7px}
 .push-setup-fields .text-input{margin-top:0}
+.household-code-row,.household-code-tools{display:flex;gap:8px;align-items:stretch}
+.household-code-row .text-input{min-width:0;flex:1}
+.household-code-row .code-visibility{flex:0 0 72px;padding-inline:10px}
+.household-code-tools .secondary-button{flex:1 1 150px}
 .push-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
 .push-actions .secondary-button{flex:1 1 135px}
 .push-status{min-height:18px;margin:2px 0 0}
