@@ -5,18 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f6f8fb" />
     <meta name="description" content="Let home know you made it with one tap." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Cadify" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <script>try{if(JSON.parse(localStorage.getItem("homeping-whatsapp-v1")||"{}").darkTheme)document.documentElement.dataset.theme="dark"}catch{}</script>
-    <link rel="manifest" href="./manifest.webmanifest?v=cadify-3" />
-    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=cadify-3" />
-    <title>Cadify — I’m here</title>
+    <link rel="manifest" href="./manifest.webmanifest?v=cadify-4" />
+    <link rel="icon" href="./icon-192.png?v=cadify-4" type="image/png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=cadify-4" />
+    <link rel="stylesheet" href="./styles.css?v=cadify-4" />
+    <title>Cadify</title>
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="#home" aria-label="Cadify home">
-          <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28s9-8.4 9-16A9 9 0 0 0 7 12c0 7.6 9 16 9 16Z"/><circle cx="16" cy="12" r="3.2"/></svg></span>
-          <span>Cadify</span>
+          <span class="brand-mark"><img src="./icon-192.png?v=cadify-4" alt="" /></span>
+          <span class="brand-copy"><span>Cadify</span><small>by Shourya Sinha</small></span>
         </a>
         <button class="icon-button" id="install-button" aria-label="Install Cadify" title="Install app" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
@@ -131,6 +135,6 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="./app.js?v=cadify-3"></script>
+    <script type="module" src="./app.js?v=cadify-4"></script>
   </body>
 </html>

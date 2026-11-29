@@ -337,12 +337,31 @@ for (const button of [$("#profile-button"), $("#home-settings"), $("#family-card
 for (const button of [$("#destination-card"), $("#edit-place")]) button.addEventListener("click", () => { setScreen("settings"); setTimeout(() => $("#place-input").focus(), 100); });
 for (const button of document.querySelectorAll("[data-go='activity']")) button.addEventListener("click", () => setScreen("activity"));
 
+function isInstalledMode() {
+  return Boolean(window.matchMedia?.("(display-mode: standalone)").matches || window.matchMedia?.("(display-mode: fullscreen)").matches || navigator.standalone === true);
+}
+
+function syncInstallButton() {
+  if (isInstalledMode()) {
+    installPrompt = null;
+    $("#install-button").hidden = true;
+    return;
+  }
+}
+
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
+  if (isInstalledMode()) return;
   installPrompt = event;
   $("#install-button").hidden = false;
 });
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+  $("#install-button").hidden = true;
+});
+window.matchMedia?.("(display-mode: standalone)").addEventListener?.("change", syncInstallButton);
 $("#install-button").addEventListener("click", async () => {
+  if (isInstalledMode()) { syncInstallButton(); return; }
   if (!installPrompt) { showToast("Use your browser menu to add Cadify to your home screen."); return; }
   installPrompt.prompt();
   await installPrompt.userChoice;
@@ -352,6 +371,7 @@ $("#install-button").addEventListener("click", async () => {
 
 function init() {
   applyTheme();
+  syncInstallButton();
   render();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 }

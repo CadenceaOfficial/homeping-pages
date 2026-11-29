@@ -1,14 +1,15 @@
 {
   "id": "./",
-  "name": "Cadify — I’m here",
+  "name": "Cadify",
   "short_name": "Cadify",
-  "description": "Let home know you made it with a quick WhatsApp check-in.",
+  "description": "Send a quick arrival check-in to your family.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f7fa",
   "theme_color": "#f6f8fb",
   "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
