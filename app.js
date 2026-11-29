@@ -9,6 +9,9 @@ const defaults = {
   telegramGroup: "",
   messagesPerson: "",
   messagesGroup: "",
+  pushServerUrl: "https://cadify-notifications.cadenceaofficial-ai.workers.dev",
+  pushInviteCode: "",
+  pushMemberName: "",
   messagingApp: "whatsapp",
   recipientMode: "group",
   place: "",
@@ -24,7 +27,7 @@ let state = { ...defaults, ...storedState };
 // WhatsApp chat picker, which avoids the extra copy-and-paste step.
 if (storedState.whatsappGroupMode === "direct" && !storedState.whatsappGroupModeVersion) state.whatsappGroupMode = "prefill";
 state.whatsappGroupModeVersion = 2;
-if (!["whatsapp", "telegram", "messages"].includes(state.messagingApp)) state.messagingApp = "whatsapp";
+if (!["whatsapp", "telegram", "messages", "cadify"].includes(state.messagingApp)) state.messagingApp = "whatsapp";
 if (!["group", "contact"].includes(state.recipientMode)) state.recipientMode = state.homeNumber ? "contact" : "group";
 if (!["prefill", "direct"].includes(state.whatsappGroupMode)) state.whatsappGroupMode = "prefill";
 let installPrompt = null;
@@ -41,8 +44,12 @@ function readStoredState() {
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  persistState();
   render();
+}
+
+function persistState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
 function escapeHtml(value) {
@@ -97,12 +104,14 @@ function applyTheme() {
 }
 
 function activityMarkup(item) {
-  return `<article class="activity-item"><span class="activity-symbol">↗</span><span class="activity-copy"><strong>${escapeHtml(item.message)}</strong><span>Prepared for ${escapeHtml(item.app || "WhatsApp")} · review and tap Send</span></span><time class="activity-time">${escapeHtml(formatDateTime(item.at))}</time></article>`;
+  const delivery = item.app === "Cadify" ? "Sent as a Cadify notification" : `Prepared for ${escapeHtml(item.app || "WhatsApp")} · review and tap Send`;
+  return `<article class="activity-item"><span class="activity-symbol">↗</span><span class="activity-copy"><strong>${escapeHtml(item.message)}</strong><span>${delivery}</span></span><time class="activity-time">${escapeHtml(formatDateTime(item.at))}</time></article>`;
 }
 
-const appLabels = { whatsapp: "WhatsApp", telegram: "Telegram", messages: "Messages" };
+const appLabels = { whatsapp: "WhatsApp", telegram: "Telegram", messages: "Messages", cadify: "Cadify" };
 
 function selectedTarget() {
+  if (state.messagingApp === "cadify") return "Cadify family devices";
   if (state.messagingApp === "whatsapp") {
     if (state.recipientMode === "group") return state.whatsappGroupMode === "direct" ? state.whatsappGroupLink : "";
     return state.homeNumber;
@@ -112,6 +121,7 @@ function selectedTarget() {
 }
 
 function targetSummary() {
+  if (state.messagingApp === "cadify") return "Cadify family devices";
   const app = appLabels[state.messagingApp] || appLabels.whatsapp;
   const target = selectedTarget().trim();
   if (state.messagingApp === "whatsapp") {
@@ -127,6 +137,9 @@ function targetSummary() {
 
 function recipientFieldMarkup() {
   const isGroup = state.recipientMode === "group";
+  if (state.messagingApp === "cadify") {
+    return `<div class="push-setup-fields"><label class="field-label" for="push-server-url">Cadify notification server</label><input class="text-input" id="push-server-url" type="url" inputmode="url" maxlength="180" value="${escapeHtml(state.pushServerUrl)}" placeholder="https://your-cadify-server.example" autocomplete="url" /><label class="field-label" for="push-invite-code">Household setup code</label><input class="text-input" id="push-invite-code" type="password" maxlength="100" value="${escapeHtml(state.pushInviteCode)}" placeholder="Shared with your family" autocomplete="off" /><label class="field-label" for="push-member-name">This phone’s name</label><input class="text-input" id="push-member-name" type="text" maxlength="40" value="${escapeHtml(state.pushMemberName || state.name)}" placeholder="e.g. Mum’s phone" autocomplete="off" /><div class="push-actions"><button class="secondary-button" type="button" data-push-action="enable">Enable on this phone</button><button class="secondary-button" type="button" data-push-action="disable">Turn off on this phone</button><button class="secondary-button" type="button" data-push-action="check">Check family phones</button></div><p class="form-note push-status" id="push-status" aria-live="polite">Each family phone needs Cadify installed and notifications allowed.</p></div>`;
+  }
   if (state.messagingApp === "whatsapp") {
     if (isGroup) {
       return `<div class="route-choice" role="group" aria-label="WhatsApp group opening"><button class="choice-button ${state.whatsappGroupMode === "prefill" ? "active" : ""}" type="button" data-whatsapp-group-mode="prefill" aria-pressed="${state.whatsappGroupMode === "prefill"}"><span class="choice-mark">✓</span><span><strong>Message ready</strong><small>Choose the group in WhatsApp</small></span></button><button class="choice-button ${state.whatsappGroupMode === "direct" ? "active" : ""}" type="button" data-whatsapp-group-mode="direct" aria-pressed="${state.whatsappGroupMode === "direct"}"><span class="choice-mark">↗</span><span><strong>Open saved group</strong><small>Use an invite link</small></span></button></div>${state.whatsappGroupMode === "direct" ? `<label class="field-label" for="target-value">WhatsApp group invite link</label><input class="text-input" id="target-value" type="url" inputmode="url" maxlength="220" value="${escapeHtml(state.whatsappGroupLink)}" placeholder="https://chat.whatsapp.com/…" autocomplete="off" />` : ""}`;
@@ -142,6 +155,7 @@ function recipientFieldMarkup() {
 }
 
 function recipientHelp() {
+  if (state.messagingApp === "cadify") return "Cadify sends a phone notification to the family devices registered with this household. On iPhone, add Cadify to the Home Screen before enabling notifications.";
   if (state.messagingApp === "whatsapp" && state.recipientMode === "group" && state.whatsappGroupMode === "prefill") return "WhatsApp opens with the check-in already filled in. Choose your family group there, then tap Send. This avoids copying and pasting.";
   if (state.messagingApp === "whatsapp" && state.recipientMode === "group") return "A group invite link opens that group directly. WhatsApp can’t fill a draft for one specific group, so Cadify copies the text for you to paste.";
   if (state.messagingApp === "whatsapp") return "Use the full phone number with country code digits. WhatsApp opens this chat with the check-in ready to send.";
@@ -163,16 +177,28 @@ function render() {
   $("#place-card-value").textContent = state.place.trim() || "Add a place";
   $("#connection-dot").classList.add("online");
   if (hasMessagingSettings) {
+    const cadifyDelivery = state.messagingApp === "cadify";
     $("#family-card-value").textContent = destination;
     $("#connection-label").textContent = `${app} selected`;
     const waGroupPrefill = state.messagingApp === "whatsapp" && state.recipientMode === "group" && state.whatsappGroupMode === "prefill";
     const waGroupDirect = state.messagingApp === "whatsapp" && state.recipientMode === "group" && state.whatsappGroupMode === "direct";
-    $("#arrival-description").textContent = waGroupPrefill
+    $("#messaging-help").textContent = cadifyDelivery
+      ? "Register each family phone once. Cadify will notify the registered phones when you check in."
+      : "Choose an app and save the person or family group. Your choice stays on this phone.";
+    $("#privacy-note").textContent = cadifyDelivery ? "Only registered family phones" : "You choose the chat";
+    $("#delivery-note").textContent = cadifyDelivery
+      ? "Cadify sends a push notification to the household phones enabled for this app."
+      : "Cadify prepares the check-in and opens your selected app. Review the message and tap Send there.";
+    $("#arrival-description").textContent = cadifyDelivery
+      ? "Send a Cadify notification to your registered family phones."
+      : waGroupPrefill
       ? "Open WhatsApp with the check-in ready, then choose your family group."
       : target
         ? `Open ${destination} with your check-in.`
         : `Save a ${state.recipientMode === "group" ? "group" : "person"} in Settings to open it here.`;
-    $("#button-hint").textContent = waGroupPrefill
+    $("#button-hint").textContent = cadifyDelivery
+      ? "Your family’s registered Cadify devices receive a phone notification."
+      : waGroupPrefill
       ? "WhatsApp opens with the check-in filled in. Choose your group, then tap Send."
       : waGroupDirect && target
         ? "Your saved group opens directly. Paste the copied check-in and tap Send."
@@ -185,8 +211,12 @@ function render() {
               : state.messagingApp === "messages"
                 ? "Your message draft opens in Messages. Review it, then tap Send."
                 : `Your ${app} chat opens with the check-in ready. Tap Send there.`;
-    $("#send-button").setAttribute("aria-label", `Open ${destination} with an arrival update`);
+    $("#send-button").setAttribute("aria-label", cadifyDelivery ? "Send a Cadify arrival notification" : `Open ${destination} with an arrival update`);
     $("#messaging-app").value = state.messagingApp;
+    $("#recipient-choice").hidden = cadifyDelivery;
+    $("#sender-name-label").hidden = cadifyDelivery;
+    $("#sender-name").hidden = cadifyDelivery;
+    $("#save-target-label").textContent = cadifyDelivery ? "Save Cadify setup" : "Save destination";
     $("#target-fields").innerHTML = recipientFieldMarkup();
     $("#recipient-note").textContent = recipientHelp();
   } else {
@@ -223,9 +253,13 @@ async function readPreciseLocation() {
 }
 
 async function makeCheckInText() {
+  return (await makeCheckInData()).text;
+}
+
+async function makeCheckInData() {
   const mapUrl = await readPreciseLocation();
   const message = updateMessage({ withMap: Boolean(mapUrl) });
-  return mapUrl ? `${message}\n${mapUrl}` : message;
+  return { message, mapUrl, text: mapUrl ? `${message}\n${mapUrl}` : message };
 }
 
 function prepareHistory(text) {
@@ -237,6 +271,149 @@ async function copyCheckIn(text) {
   if (!navigator.clipboard?.writeText) return false;
   try { await navigator.clipboard.writeText(text); return true; }
   catch { return false; }
+}
+
+function cadifyApiBase() {
+  const value = state.pushServerUrl.trim();
+  if (!value) {
+    if (location.hostname !== "cadenceaofficial.github.io") return location.origin;
+    throw new Error("Add the Cadify notification server in Settings first.");
+  }
+  let url;
+  try { url = new URL(value); } catch { throw new Error("Enter the full Cadify server address, starting with https://."); }
+  if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname)) throw new Error("The Cadify server address must use HTTPS.");
+  return url.origin;
+}
+
+async function cadifyApi(path, { method = "GET", body } = {}) {
+  const base = cadifyApiBase();
+  let response;
+  try {
+    response = await fetch(`${base}${path}`, {
+      method,
+      headers: body ? { "content-type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      cache: "no-store",
+    });
+  } catch {
+    throw new Error("Cadify couldn’t reach the notification server. Check its address and internet connection.");
+  }
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || `The notification server returned ${response.status}.`);
+  return result;
+}
+
+function saveCadifySettings({ renderPage = true } = {}) {
+  const serverInput = $("#push-server-url");
+  const codeInput = $("#push-invite-code");
+  const memberInput = $("#push-member-name");
+  if (serverInput) state.pushServerUrl = serverInput.value.trim().replace(/\/+$/, "").slice(0, 180);
+  if (codeInput) state.pushInviteCode = codeInput.value.trim().slice(0, 100);
+  if (memberInput) state.pushMemberName = memberInput.value.trim().slice(0, 40);
+  persistState();
+  if (renderPage) render();
+}
+
+function decodeApplicationServerKey(value) {
+  const padded = `${value}${"=".repeat((4 - value.length % 4) % 4)}`;
+  const raw = atob(padded.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(raw, (character) => character.charCodeAt(0));
+}
+
+function setPushStatus(message, isError = false) {
+  const status = $("#push-status");
+  if (!status) return;
+  status.textContent = message;
+  status.classList.toggle("error", isError);
+}
+
+async function checkCadifyHousehold() {
+  saveCadifySettings({ renderPage: false });
+  if (!state.pushInviteCode) { setPushStatus("Enter your household setup code first.", true); return; }
+  try {
+    const config = await cadifyApi("/api/config");
+    if (!config.pushReady) throw new Error("Push notifications aren’t configured on this server yet.");
+    const status = await cadifyApi("/api/status", { method: "POST", body: { inviteCode: state.pushInviteCode } });
+    setPushStatus(`${status.memberCount} family phone${status.memberCount === 1 ? "" : "s"} currently enabled.`);
+  } catch (error) {
+    setPushStatus(error.message, true);
+  }
+}
+
+async function enableCadifyNotifications() {
+  saveCadifySettings({ renderPage: false });
+  if (!state.pushInviteCode) { setPushStatus("Enter your household setup code first.", true); return; }
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    setPushStatus("This browser can’t receive Cadify push notifications. Install Cadify from a supported browser.", true);
+    return;
+  }
+  try { cadifyApiBase(); }
+  catch (error) { setPushStatus(error.message, true); return; }
+  if (Notification.permission === "denied") {
+    setPushStatus("Notifications are blocked for Cadify in this phone’s settings.", true);
+    return;
+  }
+  try {
+    const permissionPromise = Notification.permission === "granted" ? Promise.resolve("granted") : Notification.requestPermission();
+    const permission = await permissionPromise;
+    if (permission !== "granted") throw new Error("Allow notifications for Cadify to receive family updates.");
+    const config = await cadifyApi("/api/config");
+    if (!config.pushReady || !config.vapidPublicKey) throw new Error("Push notifications aren’t configured on this server yet.");
+    const registration = await navigator.serviceWorker.ready;
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: decodeApplicationServerKey(config.vapidPublicKey),
+      });
+    }
+    const result = await cadifyApi("/api/register", {
+      method: "POST",
+      body: {
+        inviteCode: state.pushInviteCode,
+        name: state.pushMemberName || "Family phone",
+        subscription: subscription.toJSON(),
+      },
+    });
+    setPushStatus(`This phone is enabled. ${result.memberCount} family phone${result.memberCount === 1 ? "" : "s"} registered.`);
+  } catch (error) {
+    setPushStatus(error.message || "Cadify couldn’t enable notifications on this phone.", true);
+  }
+}
+
+async function disableCadifyNotifications() {
+  saveCadifySettings({ renderPage: false });
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+    if (!subscription) { setPushStatus("Notifications aren’t enabled on this phone yet."); return; }
+    await cadifyApi("/api/unregister", {
+      method: "POST",
+      body: { inviteCode: state.pushInviteCode, endpoint: subscription.endpoint },
+    });
+    await subscription.unsubscribe();
+    setPushStatus("Cadify notifications are off on this phone.");
+  } catch (error) {
+    setPushStatus(error.message || "Cadify couldn’t turn off notifications.", true);
+  }
+}
+
+async function sendCadifyNotification(checkIn) {
+  const registration = await navigator.serviceWorker.ready;
+  const subscription = await registration.pushManager.getSubscription();
+  const result = await cadifyApi("/api/arrived", {
+    method: "POST",
+    body: {
+      inviteCode: state.pushInviteCode,
+      message: checkIn.text,
+      mapUrl: checkIn.mapUrl,
+      appUrl: location.href,
+      senderEndpoint: subscription?.endpoint || "",
+    },
+  });
+  if (!result.sentCount) throw new Error("No family phones are enabled yet. Ask them to choose Cadify and enable notifications in Settings.");
+  prepareHistory(checkIn.text);
+  showToast(`Cadify notified ${result.sentCount} family phone${result.sentCount === 1 ? "" : "s"}.`);
 }
 
 function normalizedTelegramTarget(value) {
@@ -277,7 +454,12 @@ function messageRoute(text) {
 
 async function openCheckIn() {
   try {
-    const text = await makeCheckInText();
+    const checkIn = await makeCheckInData();
+    if (state.messagingApp === "cadify") {
+      await sendCadifyNotification(checkIn);
+      return;
+    }
+    const text = checkIn.text;
     const route = messageRoute(text);
     if (route.copy) {
       const copied = await copyCheckIn(text);
@@ -295,6 +477,15 @@ async function openCheckIn() {
 $("#send-button").addEventListener("click", openCheckIn);
 
 function saveHomeChat() {
+  if (state.messagingApp === "cadify") {
+    saveCadifySettings({ renderPage: false });
+    if (!state.pushInviteCode) { showToast("Enter your household setup code first."); return; }
+    try { cadifyApiBase(); }
+    catch (error) { showToast(error.message); return; }
+    saveState();
+    showToast("Your Cadify notification setup is saved on this phone.");
+    return;
+  }
   if (state.messagingApp === "whatsapp" && state.recipientMode === "group" && state.whatsappGroupMode === "prefill") {
     state.name = $("#sender-name").value.trim().slice(0, 40);
     saveState();
@@ -350,6 +541,13 @@ $("#contact-mode").addEventListener("click", () => { state.recipientMode = "cont
 if ($("#target-fields")) {
   $("#target-fields").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); saveHomeChat(); } });
   $("#target-fields").addEventListener("click", (event) => {
+    const pushButton = event.target.closest("[data-push-action]");
+    if (pushButton) {
+      if (pushButton.dataset.pushAction === "enable") void enableCadifyNotifications();
+      else if (pushButton.dataset.pushAction === "disable") void disableCadifyNotifications();
+      else if (pushButton.dataset.pushAction === "check") void checkCadifyHousehold();
+      return;
+    }
     const button = event.target.closest("[data-whatsapp-group-mode]");
     if (!button) return;
     state.whatsappGroupMode = button.dataset.whatsappGroupMode;

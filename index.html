@@ -9,17 +9,17 @@
     <meta name="apple-mobile-web-app-title" content="Cadify" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <script>try{if(JSON.parse(localStorage.getItem("homeping-whatsapp-v1")||"{}").darkTheme)document.documentElement.dataset.theme="dark"}catch{}</script>
-    <link rel="manifest" href="./manifest.webmanifest?v=cadify-6" />
-    <link rel="icon" href="./cadify-favicon-centered-64.png?v=cadify-6" type="image/png" sizes="64x64" />
-    <link rel="apple-touch-icon" href="./cadify-apple-touch.png?v=cadify-6" />
-    <link rel="stylesheet" href="./styles.css?v=cadify-6" />
+    <link rel="manifest" href="./manifest.webmanifest?v=cadify-7" />
+    <link rel="icon" href="./cadify-favicon-centered-64.png?v=cadify-7" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="./cadify-apple-touch.png?v=cadify-7" />
+    <link rel="stylesheet" href="./styles.css?v=cadify-7" />
     <title>Cadify</title>
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="#home" aria-label="Cadify home">
-          <span class="brand-mark"><img src="./cadify-symbol-centered-512.png?v=cadify-6" alt="" /></span>
+          <span class="brand-mark"><img src="./cadify-symbol-centered-512.png?v=cadify-7" alt="" /></span>
           <span class="brand-copy"><span>Cadify</span><small>by Shourya Sinha</small></span>
         </a>
         <button class="icon-button" id="install-button" aria-label="Install Cadify" title="Install app" hidden>
@@ -60,7 +60,7 @@
             <p class="button-hint" id="button-hint">Choose your app and chat in Settings.</p>
             <div class="arrival-footer">
               <div class="footer-place"><span class="small-icon">⌖</span><span id="place-preview">Your saved place</span><button id="edit-place" class="text-action">Edit</button></div>
-              <span class="privacy-hint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 16 4v5c0 4-2.6 7-6 9-3.4-2-6-5-6-9V4l6-2Z"/><path d="m7.5 9.5 1.6 1.6 3.5-3.5"/></svg> You choose the chat</span>
+              <span class="privacy-hint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 16 4v5c0 4-2.6 7-6 9-3.4-2-6-5-6-9V4l6-2Z"/><path d="m7.5 9.5 1.6 1.6 3.5-3.5"/></svg><span id="privacy-note">You choose the chat</span></span>
             </div>
           </section>
 
@@ -93,22 +93,23 @@
           <div class="page-heading"><p class="eyebrow">MAKE IT YOURS</p><h1 id="settings-title">Settings</h1><p class="subheading">A few small choices, then it’s ready.</p></div>
           <section class="settings-panel family-settings">
             <div class="settings-title-row"><span class="card-icon family-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.5a8.5 8.5 0 1 1 16.3-4Z"/><path d="M8 9.2c.8 2.3 2.3 3.8 4.8 4.6"/></svg></span><div><p class="eyebrow">MESSAGING APP</p><h2>Choose where to send</h2></div></div>
-            <p class="panel-copy">Choose an app and save the person or family group. Your choice stays on this phone.</p>
+            <p class="panel-copy" id="messaging-help">Choose an app and save the person or family group. Your choice stays on this phone.</p>
             <label class="field-label" for="messaging-app">Messaging app</label>
             <select class="text-input app-select" id="messaging-app">
+              <option value="cadify">Cadify notifications</option>
               <option value="whatsapp">WhatsApp</option>
               <option value="telegram">Telegram</option>
               <option value="messages">Messages (SMS)</option>
             </select>
-            <div class="recipient-choice" role="group" aria-label="Recipient type">
+            <div class="recipient-choice" id="recipient-choice" role="group" aria-label="Recipient type">
               <button class="choice-button active" id="group-mode" type="button" aria-pressed="true"><span class="choice-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20M16 5.3a3 3 0 0 1 0 5.6m2.5 3.3a5 5 0 0 1 2 4.1V20"/></svg></span><span><strong>Group</strong><small>Family or household</small></span></button>
               <button class="choice-button" id="contact-mode" type="button" aria-pressed="false"><span class="choice-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m-1-5-9 9"/><path d="M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg></span><span><strong>One person</strong><small>Open a saved chat</small></span></button>
             </div>
             <div id="target-fields"></div>
             <p class="form-note recipient-note" id="recipient-note"></p>
-            <label class="field-label name-label" for="sender-name">Your name (optional)</label>
+            <label class="field-label name-label" id="sender-name-label" for="sender-name">Your name (optional)</label>
             <input class="text-input" id="sender-name" maxlength="40" placeholder="e.g. Sam" autocomplete="given-name" />
-            <button type="button" class="primary-button settings-save" id="save-home-chat">Save destination <span>✓</span></button>
+            <button type="button" class="primary-button settings-save" id="save-home-chat"><strong id="save-target-label">Save destination</strong><span>✓</span></button>
           </section>
 
           <section class="settings-panel">
@@ -124,7 +125,7 @@
           <section class="settings-panel appearance-panel">
             <div class="setting-row appearance-row"><div><strong>Dark theme</strong><p>Switch Cadify to a darker color palette.</p></div><button class="toggle" id="theme-toggle" role="switch" aria-checked="false" aria-label="Dark theme"><span></span></button></div>
           </section>
-          <p class="build-note">Cadify prepares the check-in and opens your selected app. Review the message and tap Send there.</p>
+          <p class="build-note" id="delivery-note">Cadify prepares the check-in and opens your selected app. Review the message and tap Send there.</p>
         </section>
       </main>
 
@@ -136,6 +137,6 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="./app.js?v=cadify-6"></script>
+    <script type="module" src="./app.js?v=cadify-7"></script>
   </body>
 </html>

@@ -64,7 +64,41 @@ button,a,select,[role="switch"]{-webkit-tap-highlight-color:transparent;touch-ac
 :root[data-theme="dark"] .brand-mark{border-color:rgba(224,248,239,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 14px rgba(0,0,0,.22)}
 :root[data-theme="dark"] .small-card:hover{box-shadow:0 10px 24px rgba(0,0,0,.22)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+#save-target-label{font-size:12px;font-weight:700}
+.push-setup-fields{display:grid;gap:8px;margin-top:14px}
+.push-setup-fields .field-label:not(:first-child){margin-top:7px}
+.push-setup-fields .text-input{margin-top:0}
+.push-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
+.push-actions .secondary-button{flex:1 1 135px}
+.push-status{min-height:18px;margin:2px 0 0}
+.push-status.error{color:#a74f4d}
+body{position:relative;background-color:#f3f7f8;background-image:radial-gradient(ellipse at 8% 9%,rgba(157,218,198,.43),transparent 33rem),radial-gradient(ellipse at 95% 28%,rgba(170,195,222,.34),transparent 34rem),radial-gradient(ellipse at 64% 100%,rgba(227,205,184,.27),transparent 30rem),linear-gradient(145deg,#f5f8f9,#edf3f4);background-attachment:fixed}
+body::before{content:"";position:fixed;z-index:0;inset:-12%;pointer-events:none;background:radial-gradient(ellipse at 22% 25%,rgba(255,255,255,.52),transparent 28%),radial-gradient(ellipse at 79% 42%,rgba(173,224,209,.2),transparent 32%),radial-gradient(ellipse at 65% 78%,rgba(161,188,215,.17),transparent 29%);filter:blur(38px)}
+.app-shell{position:relative;z-index:1}
+.topbar{position:sticky;top:0;z-index:6;background:rgba(245,249,249,.56);backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);border-bottom-color:rgba(255,255,255,.58)}
+.arrival-card{border:1px solid rgba(233,250,244,.38);background-image:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.035) 30%,rgba(190,235,222,.11) 56%,rgba(255,255,255,.025) 78%),linear-gradient(122deg,#244e5c 3%,#225d67 48%,#387d79 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(3,37,45,.16),0 24px 55px rgba(33,80,88,.21);backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%)}
+.arrival-gloss{background:linear-gradient(112deg,transparent 37%,rgba(255,255,255,.08) 42%,rgba(255,255,255,.29) 49%,rgba(205,240,225,.2) 53%,transparent 60%)}
+.small-card,.activity-item,.settings-panel,.setup-callout{background:rgba(255,255,255,.58);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border-color:rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 28px rgba(45,76,88,.055)}
+.small-card:hover{background:rgba(255,255,255,.78);border-color:rgba(255,255,255,.95)}
+.settings-panel:focus-within{background:rgba(255,255,255,.72)}
+.text-input,.place-input-wrap input,.join-form input{background:rgba(255,255,255,.57);border-color:rgba(255,255,255,.85);box-shadow:inset 0 1px 2px rgba(57,81,88,.035)}
+.text-input:focus,.place-input-wrap input:focus,.join-form input:focus{background:rgba(255,255,255,.86)}
+.bottom-nav{background:rgba(250,252,252,.66);backdrop-filter:blur(26px) saturate(165%);-webkit-backdrop-filter:blur(26px) saturate(165%);border-top-color:rgba(255,255,255,.72);box-shadow:0 -8px 28px rgba(54,83,94,.045)}
+.weather-mark{background:rgba(240,229,217,.58);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.74),0 8px 22px rgba(82,93,94,.08)}
+.primary-button{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.32);background:linear-gradient(145deg,rgba(75,166,144,.98),rgba(35,110,109,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 18px rgba(35,110,109,.17)}
+.primary-button::after{content:"";position:absolute;top:-60%;bottom:-60%;left:-45%;width:28%;pointer-events:none;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);animation:glass-button-sweep 6.2s ease-in-out infinite}
+.primary-button>*{position:relative;z-index:1}
+@keyframes glass-button-sweep{0%,62%{left:-45%}84%,100%{left:125%}}
+:root[data-theme="dark"] body{background-color:#101d24;background-image:radial-gradient(ellipse at 8% 9%,rgba(55,119,104,.34),transparent 33rem),radial-gradient(ellipse at 95% 28%,rgba(63,94,126,.3),transparent 34rem),radial-gradient(ellipse at 64% 100%,rgba(110,81,62,.2),transparent 30rem),linear-gradient(145deg,#13242c,#101b21)}
+:root[data-theme="dark"] body::before{background:radial-gradient(ellipse at 22% 25%,rgba(255,255,255,.07),transparent 28%),radial-gradient(ellipse at 79% 42%,rgba(93,162,144,.11),transparent 32%),radial-gradient(ellipse at 65% 78%,rgba(95,128,166,.09),transparent 29%)}
+:root[data-theme="dark"] .topbar,:root[data-theme="dark"] .bottom-nav{background:rgba(20,34,41,.67);border-color:rgba(218,245,237,.11)}
+:root[data-theme="dark"] .small-card,:root[data-theme="dark"] .activity-item,:root[data-theme="dark"] .settings-panel,:root[data-theme="dark"] .setup-callout{background:rgba(31,49,58,.66);border-color:rgba(225,247,240,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 28px rgba(0,0,0,.13)}
+:root[data-theme="dark"] .text-input,:root[data-theme="dark"] .place-input-wrap input,:root[data-theme="dark"] .join-form input{background:rgba(18,32,39,.72);border-color:rgba(225,247,240,.15)}
+:root[data-theme="dark"] .text-input:focus,:root[data-theme="dark"] .place-input-wrap input:focus,:root[data-theme="dark"] .join-form input:focus{background:rgba(19,36,43,.92)}
+:root[data-theme="dark"] .weather-mark{background:rgba(108,81,66,.48);border-color:rgba(255,255,255,.12)}
+@media(prefers-reduced-motion:reduce){.primary-button::after{animation:none}}
 #install-button[hidden]{display:none!important}
+#recipient-choice[hidden],#sender-name-label[hidden],#sender-name[hidden]{display:none!important}
 @media (display-mode: standalone), (display-mode: fullscreen){#install-button{display:none!important}}
 .brand-mark{flex:0 0 42px;width:42px;height:42px;background:#03030a;border-radius:12px}
 .brand-mark img{object-fit:contain;object-position:center center}
