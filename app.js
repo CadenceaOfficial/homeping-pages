@@ -3,6 +3,8 @@ const defaults = {
   name: "",
   homeNumber: "",
   whatsappGroupLink: "",
+  whatsappGroupMode: "prefill",
+  whatsappGroupModeVersion: 2,
   telegramPerson: "",
   telegramGroup: "",
   messagesPerson: "",
@@ -16,9 +18,15 @@ const defaults = {
   darkTheme: false,
   history: [],
 };
-let state = { ...defaults, ...readStoredState() };
+const storedState = readStoredState();
+let state = { ...defaults, ...storedState };
+// Switch older installs from opening a group invite link to the prefilled
+// WhatsApp chat picker, which avoids the extra copy-and-paste step.
+if (storedState.whatsappGroupMode === "direct" && !storedState.whatsappGroupModeVersion) state.whatsappGroupMode = "prefill";
+state.whatsappGroupModeVersion = 2;
 if (!["whatsapp", "telegram", "messages"].includes(state.messagingApp)) state.messagingApp = "whatsapp";
 if (!["group", "contact"].includes(state.recipientMode)) state.recipientMode = state.homeNumber ? "contact" : "group";
+if (!["prefill", "direct"].includes(state.whatsappGroupMode)) state.whatsappGroupMode = "prefill";
 let installPrompt = null;
 let toastTimer;
 
@@ -95,7 +103,10 @@ function activityMarkup(item) {
 const appLabels = { whatsapp: "WhatsApp", telegram: "Telegram", messages: "Messages" };
 
 function selectedTarget() {
-  if (state.messagingApp === "whatsapp") return state.recipientMode === "group" ? state.whatsappGroupLink : state.homeNumber;
+  if (state.messagingApp === "whatsapp") {
+    if (state.recipientMode === "group") return state.whatsappGroupMode === "direct" ? state.whatsappGroupLink : "";
+    return state.homeNumber;
+  }
   if (state.messagingApp === "telegram") return state.recipientMode === "group" ? state.telegramGroup : state.telegramPerson;
   return state.recipientMode === "group" ? state.messagesGroup : state.messagesPerson;
 }
@@ -104,7 +115,7 @@ function targetSummary() {
   const app = appLabels[state.messagingApp] || appLabels.whatsapp;
   const target = selectedTarget().trim();
   if (state.messagingApp === "whatsapp") {
-    if (state.recipientMode === "group") return target ? `${app} family group` : `${app} group`;
+    if (state.recipientMode === "group") return state.whatsappGroupMode === "direct" && target ? `${app} family group` : `${app} group`;
     return target ? `+${target}` : `${app} contact`;
   }
   if (state.messagingApp === "telegram") {
@@ -117,8 +128,10 @@ function targetSummary() {
 function recipientFieldMarkup() {
   const isGroup = state.recipientMode === "group";
   if (state.messagingApp === "whatsapp") {
-    const value = isGroup ? state.whatsappGroupLink : state.homeNumber;
-    return `<label class="field-label" for="target-value">${isGroup ? "WhatsApp group invite link (optional)" : "Person’s WhatsApp number"}</label><input class="text-input" id="target-value" type="${isGroup ? "url" : "tel"}" inputmode="${isGroup ? "url" : "tel"}" maxlength="220" value="${escapeHtml(value)}" placeholder="${isGroup ? "https://chat.whatsapp.com/…" : "e.g. 919876543210"}" autocomplete="off" />`;
+    if (isGroup) {
+      return `<div class="route-choice" role="group" aria-label="WhatsApp group opening"><button class="choice-button ${state.whatsappGroupMode === "prefill" ? "active" : ""}" type="button" data-whatsapp-group-mode="prefill" aria-pressed="${state.whatsappGroupMode === "prefill"}"><span class="choice-mark">✓</span><span><strong>Message ready</strong><small>Choose the group in WhatsApp</small></span></button><button class="choice-button ${state.whatsappGroupMode === "direct" ? "active" : ""}" type="button" data-whatsapp-group-mode="direct" aria-pressed="${state.whatsappGroupMode === "direct"}"><span class="choice-mark">↗</span><span><strong>Open saved group</strong><small>Use an invite link</small></span></button></div>${state.whatsappGroupMode === "direct" ? `<label class="field-label" for="target-value">WhatsApp group invite link</label><input class="text-input" id="target-value" type="url" inputmode="url" maxlength="220" value="${escapeHtml(state.whatsappGroupLink)}" placeholder="https://chat.whatsapp.com/…" autocomplete="off" />` : ""}`;
+    }
+    return `<label class="field-label" for="target-value">Person’s WhatsApp number</label><input class="text-input" id="target-value" type="tel" inputmode="tel" maxlength="220" value="${escapeHtml(state.homeNumber)}" placeholder="e.g. 919876543210" autocomplete="off" />`;
   }
   if (state.messagingApp === "telegram") {
     const value = isGroup ? state.telegramGroup : state.telegramPerson;
@@ -129,7 +142,8 @@ function recipientFieldMarkup() {
 }
 
 function recipientHelp() {
-  if (state.messagingApp === "whatsapp" && state.recipientMode === "group") return "Save the group invite link to open that group directly. WhatsApp can’t prefill text for a specific group from a web link, so Cadify copies the check-in for you to paste. Leave it blank to open WhatsApp’s chat picker with the message ready.";
+  if (state.messagingApp === "whatsapp" && state.recipientMode === "group" && state.whatsappGroupMode === "prefill") return "WhatsApp opens with the check-in already filled in. Choose your family group there, then tap Send. This avoids copying and pasting.";
+  if (state.messagingApp === "whatsapp" && state.recipientMode === "group") return "A group invite link opens that group directly. WhatsApp can’t fill a draft for one specific group, so Cadify copies the text for you to paste.";
   if (state.messagingApp === "whatsapp") return "Use the full phone number with country code digits. WhatsApp opens this chat with the check-in ready to send.";
   if (state.messagingApp === "telegram" && state.recipientMode === "group") return "A public group username opens with the check-in ready. A private invite link opens the group and copies the check-in for you to paste.";
   if (state.messagingApp === "telegram") return "Enter the person’s Telegram username, with or without @. The chat opens with the check-in ready.";
@@ -151,18 +165,26 @@ function render() {
   if (hasMessagingSettings) {
     $("#family-card-value").textContent = destination;
     $("#connection-label").textContent = `${app} selected`;
-    $("#arrival-description").textContent = target ? `Open ${destination} with your check-in.` : `Save a ${state.recipientMode === "group" ? "group" : "person"} in Settings to open it here.`;
-    $("#button-hint").textContent = !target && !(state.messagingApp === "whatsapp" && state.recipientMode === "group")
-      ? "Choose a destination in Settings first."
-      : state.messagingApp === "whatsapp" && state.recipientMode === "group" && target
-        ? "Your group opens directly. Paste the copied check-in and tap Send."
-        : state.messagingApp === "whatsapp" && state.recipientMode === "group"
-          ? "WhatsApp opens with the check-in ready. Choose your group and tap Send."
-          : state.messagingApp === "telegram" && state.recipientMode === "group" && /(?:t\.me\/(?:\+|joinchat\/))/i.test(target)
-            ? "Your group opens directly. Paste the copied check-in and tap Send."
-            : state.messagingApp === "messages"
-              ? "Your message draft opens in Messages. Review it, then tap Send."
-              : `Your ${app} chat opens with the check-in ready. Tap Send there.`;
+    const waGroupPrefill = state.messagingApp === "whatsapp" && state.recipientMode === "group" && state.whatsappGroupMode === "prefill";
+    const waGroupDirect = state.messagingApp === "whatsapp" && state.recipientMode === "group" && state.whatsappGroupMode === "direct";
+    $("#arrival-description").textContent = waGroupPrefill
+      ? "Open WhatsApp with the check-in ready, then choose your family group."
+      : target
+        ? `Open ${destination} with your check-in.`
+        : `Save a ${state.recipientMode === "group" ? "group" : "person"} in Settings to open it here.`;
+    $("#button-hint").textContent = waGroupPrefill
+      ? "WhatsApp opens with the check-in filled in. Choose your group, then tap Send."
+      : waGroupDirect && target
+        ? "Your saved group opens directly. Paste the copied check-in and tap Send."
+        : waGroupDirect
+          ? "Add the WhatsApp group invite link in Settings first."
+          : !target
+            ? "Choose a destination in Settings first."
+            : state.messagingApp === "telegram" && state.recipientMode === "group" && /(?:t\.me\/(?:\+|joinchat\/))/i.test(target)
+              ? "Your group opens directly. Paste the copied check-in and tap Send."
+              : state.messagingApp === "messages"
+                ? "Your message draft opens in Messages. Review it, then tap Send."
+                : `Your ${app} chat opens with the check-in ready. Tap Send there.`;
     $("#send-button").setAttribute("aria-label", `Open ${destination} with an arrival update`);
     $("#messaging-app").value = state.messagingApp;
     $("#target-fields").innerHTML = recipientFieldMarkup();
@@ -235,7 +257,10 @@ function messageRoute(text) {
   const group = state.recipientMode === "group";
   if (state.messagingApp === "whatsapp") {
     if (!group && state.homeNumber) return { url: `https://wa.me/${state.homeNumber}?text=${encodeURIComponent(text)}`, copy: false };
-    if (group && state.whatsappGroupLink) return { url: state.whatsappGroupLink, copy: true };
+    if (group && state.whatsappGroupMode === "direct") {
+      if (!state.whatsappGroupLink) throw new Error("Add the WhatsApp group invite link in Settings, or switch to Message ready.");
+      return { url: state.whatsappGroupLink, copy: true };
+    }
     if (group) return { url: `https://wa.me/?text=${encodeURIComponent(text)}`, copy: false };
     return { url: `https://wa.me/?text=${encodeURIComponent(text)}`, copy: false };
   }
@@ -270,6 +295,12 @@ async function openCheckIn() {
 $("#send-button").addEventListener("click", openCheckIn);
 
 function saveHomeChat() {
+  if (state.messagingApp === "whatsapp" && state.recipientMode === "group" && state.whatsappGroupMode === "prefill") {
+    state.name = $("#sender-name").value.trim().slice(0, 40);
+    saveState();
+    showToast("WhatsApp will open with the check-in ready. Choose your family group there.");
+    return;
+  }
   if (!$("#target-value")) {
     const number = $("#home-number").value.replace(/\D/g, "");
     if (number && (number.length < 7 || number.length > 15)) { showToast("Enter a phone number with country code, or leave it blank to choose a chat."); return; }
@@ -286,13 +317,11 @@ function saveHomeChat() {
     if (value && (value.length < 7 || value.length > 15)) { showToast("Enter a phone number with country code digits."); return; }
     state.homeNumber = value;
   } else if (state.messagingApp === "whatsapp") {
-    if (raw) {
-      try {
-        const url = new URL(raw);
-        if (url.protocol !== "https:" || url.hostname.toLowerCase() !== "chat.whatsapp.com" || url.pathname === "/") throw new Error();
-        value = `${url.origin}${url.pathname}`;
-      } catch { showToast("Enter a WhatsApp group invite link from chat info."); return; }
-    }
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== "https:" || url.hostname.toLowerCase() !== "chat.whatsapp.com" || url.pathname === "/") throw new Error();
+      value = `${url.origin}${url.pathname}`;
+    } catch { showToast("Enter a WhatsApp group invite link from chat info."); return; }
     state.whatsappGroupLink = value;
   } else if (state.messagingApp === "telegram") {
     if (!raw) { showToast(`Enter a Telegram ${state.recipientMode === "group" ? "group" : "username"}.`); return; }
@@ -318,7 +347,15 @@ $("#save-home-chat").addEventListener("click", saveHomeChat);
 if ($("#messaging-app")) $("#messaging-app").addEventListener("change", () => { state.messagingApp = $("#messaging-app").value; saveState(); });
 $("#group-mode").addEventListener("click", () => { state.recipientMode = "group"; saveState(); });
 $("#contact-mode").addEventListener("click", () => { state.recipientMode = "contact"; saveState(); });
-if ($("#target-fields")) $("#target-fields").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); saveHomeChat(); } });
+if ($("#target-fields")) {
+  $("#target-fields").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); saveHomeChat(); } });
+  $("#target-fields").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-whatsapp-group-mode]");
+    if (!button) return;
+    state.whatsappGroupMode = button.dataset.whatsappGroupMode;
+    saveState();
+  });
+}
 $("#sender-name").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); saveHomeChat(); } });
 
 function savePlace() {
@@ -337,29 +374,50 @@ for (const button of [$("#profile-button"), $("#home-settings"), $("#family-card
 for (const button of [$("#destination-card"), $("#edit-place")]) button.addEventListener("click", () => { setScreen("settings"); setTimeout(() => $("#place-input").focus(), 100); });
 for (const button of document.querySelectorAll("[data-go='activity']")) button.addEventListener("click", () => setScreen("activity"));
 
+const INSTALLED_FLAG = "cadify-installed-v1";
+
+function isStandaloneMode() {
+  const modes = ["standalone", "fullscreen", "minimal-ui", "window-controls-overlay"];
+  return navigator.standalone === true || modes.some((mode) => window.matchMedia?.(`(display-mode: ${mode})`).matches);
+}
+
 function isInstalledMode() {
-  return Boolean(window.matchMedia?.("(display-mode: standalone)").matches || window.matchMedia?.("(display-mode: fullscreen)").matches || navigator.standalone === true);
+  try { return isStandaloneMode() || localStorage.getItem(INSTALLED_FLAG) === "true"; }
+  catch { return isStandaloneMode(); }
+}
+
+function markInstalled() {
+  try { localStorage.setItem(INSTALLED_FLAG, "true"); } catch {}
 }
 
 function syncInstallButton() {
-  if (isInstalledMode()) {
+  const installed = isInstalledMode();
+  if (installed) {
+    markInstalled();
     installPrompt = null;
-    $("#install-button").hidden = true;
-    return;
   }
+  $("#install-button").hidden = installed || !installPrompt;
 }
 
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
-  if (isInstalledMode()) return;
+  if (isStandaloneMode()) {
+    markInstalled();
+    syncInstallButton();
+    return;
+  }
+  try { localStorage.removeItem(INSTALLED_FLAG); } catch {}
   installPrompt = event;
-  $("#install-button").hidden = false;
+  syncInstallButton();
 });
 window.addEventListener("appinstalled", () => {
+  markInstalled();
   installPrompt = null;
-  $("#install-button").hidden = true;
+  syncInstallButton();
 });
-window.matchMedia?.("(display-mode: standalone)").addEventListener?.("change", syncInstallButton);
+for (const mode of ["standalone", "fullscreen", "minimal-ui", "window-controls-overlay"]) {
+  window.matchMedia?.(`(display-mode: ${mode})`).addEventListener?.("change", syncInstallButton);
+}
 $("#install-button").addEventListener("click", async () => {
   if (isInstalledMode()) { syncInstallButton(); return; }
   if (!installPrompt) { showToast("Use your browser menu to add Cadify to your home screen."); return; }

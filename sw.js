@@ -1,6 +1,6 @@
-const CACHE = "cadify-shell-v5";
+const CACHE = "cadify-shell-v6";
 const BASE = self.registration.scope;
-const APP_SHELL = ["?v=cadify-5", "styles.css?v=cadify-5", "app.js?v=cadify-5", "manifest.webmanifest?v=cadify-5", "cadify-symbol-512.png?v=cadify-5", "cadify-favicon-64.png?v=cadify-5", "cadify-app-192.png?v=cadify-5", "cadify-app-512.png?v=cadify-5", "cadify-apple-touch.png?v=cadify-5", "icon.svg"].map((path) => new URL(path, BASE).href);
+const APP_SHELL = ["?v=cadify-6", "styles.css?v=cadify-6", "app.js?v=cadify-6", "manifest.webmanifest?v=cadify-6", "cadify-symbol-centered-512.png?v=cadify-6", "cadify-favicon-centered-64.png?v=cadify-6", "cadify-app-192.png?v=cadify-6", "cadify-app-512.png?v=cadify-6", "cadify-apple-touch.png?v=cadify-6", "icon.svg"].map((path) => new URL(path, BASE).href);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(APP_SHELL)));

@@ -64,3 +64,17 @@ button,a,select,[role="switch"]{-webkit-tap-highlight-color:transparent;touch-ac
 :root[data-theme="dark"] .brand-mark{border-color:rgba(224,248,239,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 14px rgba(0,0,0,.22)}
 :root[data-theme="dark"] .small-card:hover{box-shadow:0 10px 24px rgba(0,0,0,.22)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+#install-button[hidden]{display:none!important}
+@media (display-mode: standalone), (display-mode: fullscreen){#install-button{display:none!important}}
+.brand-mark{flex:0 0 42px;width:42px;height:42px;background:#03030a;border-radius:12px}
+.brand-mark img{object-fit:contain;object-position:center center}
+.brand-mark::after{left:-58%;width:58%;opacity:.9;animation:brand-gloss 5.2s ease-in-out infinite}
+.arrival-card{isolation:isolate}
+.arrival-gloss{position:absolute;z-index:0;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.035) 42%,rgba(255,255,255,.22) 49%,rgba(205,240,225,.15) 53%,transparent 60%);transform:translateX(-125%);animation:card-gloss 5.8s ease-in-out infinite}
+.ping-button::before{content:"";position:absolute;z-index:0;inset:2px;border:1px solid rgba(255,255,255,.55);border-radius:inherit;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,.28),transparent 45%)}
+.ping-button::after{left:-62%;width:62%;background:linear-gradient(105deg,transparent 17%,rgba(255,255,255,.25) 35%,rgba(255,255,255,.92) 50%,rgba(255,255,255,.2) 66%,transparent 83%);animation:button-gloss 4.2s ease-in-out infinite}
+.ping-button>*{z-index:2}
+@keyframes brand-gloss{0%,58%{transform:translateX(-160%)}78%,100%{transform:translateX(290%)}}
+@keyframes card-gloss{0%,55%{transform:translateX(-125%)}79%,100%{transform:translateX(125%)}}
+@keyframes button-gloss{0%,38%{transform:translateX(-170%)}65%,100%{transform:translateX(300%)}}
+:root[data-theme="dark"] .brand-mark{background:#03030a}
