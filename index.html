@@ -46,13 +46,13 @@
             <div class="arrival-copy">
               <p class="eyebrow light">QUICK CHECK-IN</p>
               <h2 id="arrival-heading">Made it?</h2>
-            <p id="arrival-description">Open your family group in WhatsApp with the check-in ready.</p>
+            <p id="arrival-description">Open your saved family chat with the check-in ready.</p>
             </div>
-            <button class="ping-button" id="send-button" aria-label="Open WhatsApp with an arrival update">
+            <button class="ping-button" id="send-button" aria-label="Open your saved chat with an arrival update">
               <span class="ping-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28s9-8.4 9-16A9 9 0 0 0 7 12c0 7.6 9 16 9 16Z"/><circle cx="16" cy="12" r="3.2"/></svg></span>
               <span>I’m here</span>
             </button>
-            <p class="button-hint" id="button-hint">Choose WhatsApp, then your family group. Tap Send there.</p>
+            <p class="button-hint" id="button-hint">Choose your app and chat in Settings.</p>
             <div class="arrival-footer">
               <div class="footer-place"><span class="small-icon">⌖</span><span id="place-preview">Your saved place</span><button id="edit-place" class="text-action">Edit</button></div>
               <span class="privacy-hint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 16 4v5c0 4-2.6 7-6 9-3.4-2-6-5-6-9V4l6-2Z"/><path d="m7.5 9.5 1.6 1.6 3.5-3.5"/></svg> You choose the chat</span>
@@ -76,7 +76,7 @@
             <div class="section-heading"><div><p class="eyebrow">ON THIS PHONE</p><h2>Recent check-ins</h2></div><button class="text-action" data-go="activity">See all</button></div>
             <div id="recent-list" class="recent-list"></div>
           </section>
-          <aside class="setup-callout" id="setup-callout"><span class="callout-icon">✦</span><div><strong>Quick WhatsApp check-in</strong><p>Your message is prefilled. Choose the family group and tap Send.</p></div><button id="setup-cta" aria-label="Open WhatsApp settings">›</button></aside>
+          <aside class="setup-callout" id="setup-callout"><span class="callout-icon">✦</span><div><strong>Quick family check-in</strong><p>Pick your messaging app and family chat in Settings.</p></div><button id="setup-cta" aria-label="Open messaging settings">›</button></aside>
         </section>
 
         <section class="screen" id="screen-activity" aria-labelledby="activity-title">
@@ -87,21 +87,23 @@
         <section class="screen" id="screen-settings" aria-labelledby="settings-title">
           <div class="page-heading"><p class="eyebrow">MAKE IT YOURS</p><h1 id="settings-title">Settings</h1><p class="subheading">A few small choices, then it’s ready.</p></div>
           <section class="settings-panel family-settings">
-            <div class="settings-title-row"><span class="card-icon family-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.5a8.5 8.5 0 1 1 16.3-4Z"/><path d="M8 9.2c.8 2.5 2.3 4 4.8 4.8"/></svg></span><div><p class="eyebrow">WHATSAPP CHECK-IN</p><h2>Choose where to send</h2></div></div>
-            <p class="panel-copy">Choose a family group or send straight to one person.</p>
-            <div class="recipient-choice" role="group" aria-label="WhatsApp destination">
-              <button class="choice-button active" id="group-mode" type="button" aria-pressed="true"><span class="choice-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20M16 5.3a3 3 0 0 1 0 5.6m2.5 3.3a5 5 0 0 1 2 4.1V20"/></svg></span><span><strong>Family group</strong><small>Pick the group in WhatsApp</small></span></button>
-              <button class="choice-button" id="contact-mode" type="button" aria-pressed="false"><span class="choice-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m-1-5-9 9"/><path d="M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg></span><span><strong>One person</strong><small>Open a saved number</small></span></button>
+            <div class="settings-title-row"><span class="card-icon family-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.5a8.5 8.5 0 1 1 16.3-4Z"/><path d="M8 9.2c.8 2.3 2.3 3.8 4.8 4.6"/></svg></span><div><p class="eyebrow">MESSAGING APP</p><h2>Choose where to send</h2></div></div>
+            <p class="panel-copy">Choose an app and save the person or family group. Your choice stays on this phone.</p>
+            <label class="field-label" for="messaging-app">Messaging app</label>
+            <select class="text-input app-select" id="messaging-app">
+              <option value="whatsapp">WhatsApp</option>
+              <option value="telegram">Telegram</option>
+              <option value="messages">Messages (SMS)</option>
+            </select>
+            <div class="recipient-choice" role="group" aria-label="Recipient type">
+              <button class="choice-button active" id="group-mode" type="button" aria-pressed="true"><span class="choice-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20M16 5.3a3 3 0 0 1 0 5.6m2.5 3.3a5 5 0 0 1 2 4.1V20"/></svg></span><span><strong>Group</strong><small>Family or household</small></span></button>
+              <button class="choice-button" id="contact-mode" type="button" aria-pressed="false"><span class="choice-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m-1-5-9 9"/><path d="M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg></span><span><strong>One person</strong><small>Open a saved chat</small></span></button>
             </div>
-            <p class="form-note" id="recipient-note">The share sheet opens. Choose WhatsApp, select your family group, then tap Send.</p>
-            <div id="contact-fields" hidden>
-              <label class="field-label" for="sender-name">Your name (optional)</label>
-              <input class="text-input" id="sender-name" maxlength="40" placeholder="e.g. Sam" autocomplete="given-name" />
-              <label class="field-label number-label" for="home-number">Home WhatsApp number</label>
-              <input class="text-input" id="home-number" type="tel" inputmode="tel" maxlength="20" placeholder="e.g. 919876543210" autocomplete="off" />
-              <p class="form-note">Use country code digits, without +, spaces, or dashes.</p>
-              <button type="button" class="primary-button settings-save" id="save-home-chat">Save contact <span>✓</span></button>
-            </div>
+            <div id="target-fields"></div>
+            <p class="form-note recipient-note" id="recipient-note"></p>
+            <label class="field-label name-label" for="sender-name">Your name (optional)</label>
+            <input class="text-input" id="sender-name" maxlength="40" placeholder="e.g. Sam" autocomplete="given-name" />
+            <button type="button" class="primary-button settings-save" id="save-home-chat">Save destination <span>✓</span></button>
           </section>
 
           <section class="settings-panel">
@@ -114,15 +116,10 @@
             <div class="setting-row location-setting"><div><strong>Share exact location</strong><p>Add a map link for this check-in. Off unless you turn it on.</p></div><button class="toggle" id="location-toggle" role="switch" aria-checked="false" aria-label="Share exact location"><span></span></button></div>
           </section>
 
-          <section class="settings-panel share-panel">
-            <div class="panel-heading"><p class="eyebrow">OPTIONAL</p><h2>Use another app</h2></div>
-            <p class="panel-copy">Open your phone’s share menu if you’d rather send the update another way.</p>
-            <button class="secondary-button full-button" id="share-button">Open share menu <span>↗</span></button>
-          </section>
           <section class="settings-panel appearance-panel">
             <div class="setting-row appearance-row"><div><strong>Dark theme</strong><p>Switch Cadify to a darker color palette.</p></div><button class="toggle" id="theme-toggle" role="switch" aria-checked="false" aria-label="Dark theme"><span></span></button></div>
           </section>
-          <p class="build-note">Cadify prepares the message. WhatsApp opens it for you to review and send.</p>
+          <p class="build-note">Cadify prepares the check-in and opens your selected app. Review the message and tap Send there.</p>
         </section>
       </main>
 
