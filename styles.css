@@ -373,19 +373,6 @@ main {
   line-height: 1.5;
 }
 
-.cadencea-mark {
-  display: block;
-  flex: 0 0 106px;
-  width: 106px;
-  height: 75px;
-  overflow: visible;
-  filter: drop-shadow(0 7px 10px rgba(64, 46, 122, .18));
-}
-
-.cadencea-dot {
-  fill: var(--logo-dot);
-}
-
 .arrival-card {
   position: relative;
   isolation: isolate;
@@ -1522,18 +1509,6 @@ main {
   }
 }
 
-:root[data-theme="dark"] .cadencea-mark {
-  filter: drop-shadow(0 8px 15px rgba(61, 194, 236, .2));
-}
-
-:root[data-theme="dark"] .cadencea-mark defs stop:first-child {
-  stop-color: #4B70F5;
-}
-
-:root[data-theme="dark"] .cadencea-mark defs stop:last-child {
-  stop-color: #3DC2EC;
-}
-
 :root[data-theme="dark"] .card-icon,
 :root[data-theme="dark"] .activity-symbol {
   color: #3DC2EC;
@@ -1571,6 +1546,8 @@ main {
 
   .topbar {
     min-height: 73px;
+    margin-inline: -19px;
+    padding-inline: 19px;
   }
 
   .screen {
@@ -1589,12 +1566,6 @@ main {
 
   .subheading {
     font-size: 12px;
-  }
-
-  .cadencea-mark {
-    flex-basis: 78px;
-    width: 78px;
-    height: 59px;
   }
 
   .arrival-card {
@@ -1678,6 +1649,11 @@ main {
     padding-right: 13px;
     padding-bottom: 174px;
     padding-left: 13px;
+  }
+
+  .topbar {
+    margin-inline: -13px;
+    padding-inline: 13px;
   }
 
   .arrival-card {
