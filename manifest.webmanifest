@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "HomePing — I’m here",
-  "short_name": "HomePing",
-  "description": "Let home know you made it with one tap.",
+  "name": "Cadify — I’m here",
+  "short_name": "Cadify",
+  "description": "Let home know you made it with a quick WhatsApp check-in.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

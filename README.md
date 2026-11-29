@@ -1,12 +1,12 @@
-# HomePing
+# Cadify
 
-A small installable web app that opens a WhatsApp chat with a pre-filled arrival check-in.
+Cadify is an installable web app for preparing a quick arrival check-in in WhatsApp.
 
-## How it works
+## Send a check-in
 
-- Tap **I’m here** to open a WhatsApp click-to-chat link.
-- If a one-to-one number is saved, that chat opens directly. Leave the number blank to choose a contact or family group.
-- Review the text and tap **Send** in WhatsApp. The browser cannot send a WhatsApp message without that confirmation.
-- Saved settings and recent drafts stay in the browser on that device. This app has no backend.
+- Choose **Family group** in Settings to open the phone share sheet. Select WhatsApp, choose your family group, review the message, then tap **Send**.
+- Choose **One person** to save a number and open that direct WhatsApp chat.
+- WhatsApp always asks you to send the message; Cadify does not send it automatically.
+- Pick **Dark theme** in Settings to switch the appearance. Your selection stays on this device.
 
-To install it on a phone, open the Pages URL and use the browser’s **Add to Home Screen** or **Install app** option.
+Saved place, time, recipient, and theme settings stay in this browser. Exact location is off by default.

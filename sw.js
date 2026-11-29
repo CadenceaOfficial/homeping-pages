@@ -1,4 +1,4 @@
-const CACHE = "homeping-shell-v2";
+const CACHE = "cadify-shell-v1";
 const BASE = self.registration.scope;
 const APP_SHELL = ["", "styles.css", "app.js", "manifest.webmanifest", "icon.svg"].map((path) => new URL(path, BASE).href);
 

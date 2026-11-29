@@ -2,10 +2,12 @@ const STORAGE_KEY = "homeping-whatsapp-v1";
 const defaults = {
   name: "",
   homeNumber: "",
+  recipientMode: "group",
   place: "",
   includePlace: true,
   includeTime: true,
   shareLocation: false,
+  darkTheme: false,
   history: [],
 };
 let state = { ...defaults, ...readStoredState() };
@@ -15,6 +17,7 @@ let toastTimer;
 const $ = (selector) => document.querySelector(selector);
 const screens = ["home", "activity", "settings"];
 const safeHistory = () => Array.isArray(state.history) ? state.history.slice(0, 30) : [];
+if (!state.recipientMode) state.recipientMode = state.homeNumber ? "contact" : "group";
 
 function readStoredState() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
@@ -72,28 +75,44 @@ function setToggle(button, value) {
   button.setAttribute("aria-checked", String(Boolean(value)));
 }
 
+function applyTheme() {
+  document.documentElement.dataset.theme = state.darkTheme ? "dark" : "light";
+  document.querySelector('meta[name="theme-color"]').content = state.darkTheme ? "#16252d" : "#f6f8fb";
+}
+
 function activityMarkup(item) {
   return `<article class="activity-item"><span class="activity-symbol">↗</span><span class="activity-copy"><strong>${escapeHtml(item.message)}</strong><span>Prepared for WhatsApp · you still need to tap Send</span></span><time class="activity-time">${escapeHtml(formatDateTime(item.at))}</time></article>`;
 }
 
 function render() {
   const history = safeHistory();
-  const initials = (state.name || "Y").trim().slice(0, 1).toUpperCase();
-  $("#profile-initial").textContent = initials;
   $("#today-label").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date()).toUpperCase();
   $("#place-preview").textContent = state.place.trim() || "Add a place";
   $("#place-card-value").textContent = state.place.trim() || "Add a place";
-  $("#family-card-value").textContent = state.homeNumber ? `+${state.homeNumber}` : "Choose your Home chat";
+  $("#family-card-value").textContent = state.recipientMode === "group" ? "Family WhatsApp group" : state.homeNumber ? `+${state.homeNumber}` : "Choose a contact";
   $("#connection-dot").classList.add("online");
   $("#connection-label").textContent = "WhatsApp is ready";
-  $("#arrival-description").textContent = "Open a WhatsApp chat with your check-in ready to send.";
-  $("#button-hint").textContent = state.homeNumber ? "WhatsApp opens your saved chat. Tap Send there." : "Choose your Home chat, then tap Send in WhatsApp.";
+  $("#arrival-description").textContent = state.recipientMode === "group" ? "Open your family group in WhatsApp with the check-in ready." : "Open a WhatsApp chat with your check-in ready to send.";
+  $("#button-hint").textContent = state.recipientMode === "group"
+    ? "Choose WhatsApp, then your family group. Tap Send there."
+    : state.homeNumber
+      ? "Your saved WhatsApp chat opens. Tap Send there."
+      : "Choose a contact in WhatsApp, then tap Send.";
+  $("#group-mode").classList.toggle("active", state.recipientMode === "group");
+  $("#group-mode").setAttribute("aria-pressed", String(state.recipientMode === "group"));
+  $("#contact-mode").classList.toggle("active", state.recipientMode === "contact");
+  $("#contact-mode").setAttribute("aria-pressed", String(state.recipientMode === "contact"));
+  $("#contact-fields").hidden = state.recipientMode !== "contact";
+  $("#recipient-note").textContent = state.recipientMode === "group"
+    ? "The share sheet opens. Choose WhatsApp, select your family group, then tap Send."
+    : "Enter one person’s number to open that WhatsApp chat directly.";
   $("#sender-name").value = state.name || "";
   $("#home-number").value = state.homeNumber || "";
   $("#place-input").value = state.place || "";
   setToggle($("#place-toggle"), state.includePlace);
   setToggle($("#time-toggle"), state.includeTime);
   setToggle($("#location-toggle"), state.shareLocation);
+  setToggle($("#theme-toggle"), state.darkTheme);
   const latest = history.slice(0, 2);
   $("#recent-list").innerHTML = latest.length ? latest.map(activityMarkup).join("") : '<div class="empty-state">Your prepared check-ins will show up here.</div>';
   $("#activity-list").innerHTML = history.length ? history.map(activityMarkup).join("") : '<div class="empty-state">No check-ins yet. WhatsApp will let you review and send each one.</div>';
@@ -117,7 +136,18 @@ async function makeCheckInText() {
 async function openWhatsApp() {
   try {
     const text = await makeCheckInText();
-    const target = state.homeNumber
+    if (state.recipientMode === "group" && navigator.share) {
+      try {
+        await navigator.share({ title: "Cadify check-in", text });
+        state.history = [{ message: text.split("\n")[0], at: new Date().toISOString() }, ...safeHistory()].slice(0, 30);
+        saveState();
+        showToast("Check-in shared. Make sure to tap Send in WhatsApp.");
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
+    const target = state.recipientMode === "contact" && state.homeNumber
       ? `https://wa.me/${state.homeNumber}?text=${encodeURIComponent(text)}`
       : `https://wa.me/?text=${encodeURIComponent(text)}`;
     state.history = [{ message: text.split("\n")[0], at: new Date().toISOString() }, ...safeHistory()].slice(0, 30);
@@ -156,11 +186,14 @@ $("#place-input").addEventListener("keydown", (event) => { if (event.key === "En
 $("#place-toggle").addEventListener("click", () => { state.includePlace = !state.includePlace; saveState(); });
 $("#time-toggle").addEventListener("click", () => { state.includeTime = !state.includeTime; saveState(); });
 $("#location-toggle").addEventListener("click", () => { state.shareLocation = !state.shareLocation; saveState(); });
+$("#theme-toggle").addEventListener("click", () => { state.darkTheme = !state.darkTheme; applyTheme(); saveState(); });
+$("#group-mode").addEventListener("click", () => { state.recipientMode = "group"; saveState(); });
+$("#contact-mode").addEventListener("click", () => { state.recipientMode = "contact"; saveState(); });
 
 async function shareUpdate() {
   try {
     const text = await makeCheckInText();
-    if (navigator.share) await navigator.share({ title: "HomePing check-in", text });
+    if (navigator.share) await navigator.share({ title: "Cadify check-in", text });
     else if (navigator.clipboard) { await navigator.clipboard.writeText(text); showToast("Update copied. Paste it into WhatsApp."); }
     else showToast("Use the I’m here button to open WhatsApp.");
   } catch (error) {
@@ -180,7 +213,7 @@ window.addEventListener("beforeinstallprompt", (event) => {
   $("#install-button").hidden = false;
 });
 $("#install-button").addEventListener("click", async () => {
-  if (!installPrompt) { showToast("Use your browser menu to add HomePing to your home screen."); return; }
+  if (!installPrompt) { showToast("Use your browser menu to add Cadify to your home screen."); return; }
   installPrompt.prompt();
   await installPrompt.userChoice;
   installPrompt = null;
@@ -188,6 +221,7 @@ $("#install-button").addEventListener("click", async () => {
 });
 
 function init() {
+  applyTheme();
   render();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
