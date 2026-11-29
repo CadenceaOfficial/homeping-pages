@@ -33,6 +33,9 @@ if (!["prefill", "direct"].includes(state.whatsappGroupMode)) state.whatsappGrou
 let installPrompt = null;
 let toastTimer;
 let revealHouseholdCode = false;
+let showServerSettings = false;
+let currentScreen = "home";
+let screenTransitionTimer;
 
 const $ = (selector) => document.querySelector(selector);
 const screens = ["home", "activity", "settings"];
@@ -85,13 +88,34 @@ function showToast(message) {
 }
 
 function setScreen(screen) {
+  if (!screens.includes(screen)) return;
+  if (screen === currentScreen) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  clearTimeout(screenTransitionTimer);
   for (const name of screens) {
-    $(`#screen-${name}`).classList.toggle("active", name === screen);
+    const panel = $(`#screen-${name}`);
+    panel.classList.remove("leaving", "entering", "enter-forward", "enter-backward", "leave-forward", "leave-backward");
+    panel.classList.toggle("active", name === screen);
+  }
+  const direction = screens.indexOf(screen) > screens.indexOf(currentScreen) ? "forward" : "backward";
+  const outgoing = $(`#screen-${currentScreen}`);
+  const incoming = $(`#screen-${screen}`);
+  outgoing.classList.remove("active");
+  outgoing.classList.add("leaving", `leave-${direction}`);
+  incoming.classList.add("entering", `enter-${direction}`);
+  currentScreen = screen;
+  for (const name of screens) {
     const nav = $(`.nav-item[data-screen="${name}"]`);
     nav.classList.toggle("selected", name === screen);
     if (name === screen) nav.setAttribute("aria-current", "page");
     else nav.removeAttribute("aria-current");
   }
+  screenTransitionTimer = setTimeout(() => {
+    outgoing.classList.remove("leaving", "leave-forward", "leave-backward");
+    incoming.classList.remove("entering", "enter-forward", "enter-backward");
+  }, 720);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -101,7 +125,7 @@ function setToggle(button, value) {
 
 function applyTheme() {
   document.documentElement.dataset.theme = state.darkTheme ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]').content = state.darkTheme ? "#16252d" : "#f6f8fb";
+  document.querySelector('meta[name="theme-color"]').content = state.darkTheme ? "#402E7A" : "#FBFFDC";
 }
 
 function activityMarkup(item) {
@@ -139,7 +163,15 @@ function targetSummary() {
 function recipientFieldMarkup() {
   const isGroup = state.recipientMode === "group";
   if (state.messagingApp === "cadify") {
-    return `<div class="push-setup-fields"><label class="field-label" for="push-server-url">Cadify notification server</label><input class="text-input" id="push-server-url" type="url" inputmode="url" maxlength="180" value="${escapeHtml(state.pushServerUrl)}" placeholder="https://your-cadify-server.example" autocomplete="url" /><label class="field-label" for="push-invite-code">Household setup code</label><div class="household-code-row"><input class="text-input" id="push-invite-code" type="${revealHouseholdCode ? "text" : "password"}" maxlength="100" value="${escapeHtml(state.pushInviteCode)}" placeholder="Create a household or enter a family code" autocomplete="off" /><button class="secondary-button code-visibility" type="button" data-push-action="reveal-code">${revealHouseholdCode ? "Hide" : "Show"}</button></div><div class="household-code-tools"><button class="secondary-button" type="button" data-push-action="create-household">Create my household</button><button class="secondary-button" type="button" data-push-action="copy-code" ${state.pushInviteCode ? "" : "disabled"}>Copy code</button></div><p class="form-note">Create a private household, then share its code only with your family. Or enter a code they shared with you.</p><label class="field-label" for="push-member-name">This phone’s name</label><input class="text-input" id="push-member-name" type="text" maxlength="40" value="${escapeHtml(state.pushMemberName || state.name)}" placeholder="e.g. Mum’s phone" autocomplete="off" /><div class="push-actions"><button class="secondary-button" type="button" data-push-action="enable">Enable on this phone</button><button class="secondary-button" type="button" data-push-action="disable">Turn off on this phone</button><button class="secondary-button" type="button" data-push-action="check">Check family phones</button></div><p class="form-note push-status" id="push-status" aria-live="polite">Each family phone needs Cadify installed and notifications allowed.</p></div>`;
+    return `<div class="push-setup-fields">
+      <label class="field-label" for="push-invite-code">Household setup code</label>
+      <div class="household-code-row"><input class="text-input" id="push-invite-code" type="${revealHouseholdCode ? "text" : "password"}" maxlength="100" value="${escapeHtml(state.pushInviteCode)}" placeholder="Create a household or enter a family code" autocomplete="off" /><button class="secondary-button code-visibility" type="button" data-push-action="reveal-code">${revealHouseholdCode ? "Hide" : "Show"}</button></div>
+      <div class="household-code-tools"><button class="secondary-button" type="button" data-push-action="create-household">Create my household</button><button class="secondary-button" type="button" data-push-action="copy-code" ${state.pushInviteCode ? "" : "disabled"}>Copy code</button></div>
+      <p class="form-note">Create a private household, then share its code only with your family. Or enter a code they shared with you.</p>
+      <label class="field-label" for="push-member-name">This phone’s name</label><input class="text-input" id="push-member-name" type="text" maxlength="40" value="${escapeHtml(state.pushMemberName || state.name)}" placeholder="e.g. Mum’s phone" autocomplete="off" />
+      <div class="push-actions"><button class="secondary-button" type="button" data-push-action="enable">Enable on this phone</button><button class="secondary-button" type="button" data-push-action="disable">Turn off on this phone</button><button class="secondary-button" type="button" data-push-action="check">Check family phones</button></div>
+      <p class="form-note push-status" id="push-status" aria-live="polite">Each family phone needs Cadify installed and notifications allowed.</p>
+    </div>`;
   }
   if (state.messagingApp === "whatsapp") {
     if (isGroup) {
@@ -218,6 +250,10 @@ function render() {
     $("#sender-name-label").hidden = cadifyDelivery;
     $("#sender-name").hidden = cadifyDelivery;
     $("#save-target-label").textContent = cadifyDelivery ? "Save Cadify setup" : "Save destination";
+    $("#server-settings-panel").hidden = !cadifyDelivery;
+    $("#server-settings-body").hidden = !showServerSettings;
+    $("#server-settings-toggle").setAttribute("aria-expanded", String(showServerSettings));
+    $("#push-server-url").value = state.pushServerUrl || "";
     $("#target-fields").innerHTML = recipientFieldMarkup();
     $("#recipient-note").textContent = recipientHelp();
   } else {
@@ -585,6 +621,16 @@ if ($("#target-fields")) {
     saveState();
   });
 }
+$("#server-settings-toggle").addEventListener("click", () => {
+  saveCadifySettings({ renderPage: false });
+  showServerSettings = !showServerSettings;
+  render();
+  if (showServerSettings) $("#push-server-url").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+$("#push-server-url").addEventListener("input", () => {
+  state.pushServerUrl = $("#push-server-url").value.trim().replace(/\/+$/, "").slice(0, 180);
+  persistState();
+});
 $("#sender-name").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); saveHomeChat(); } });
 
 function savePlace() {
