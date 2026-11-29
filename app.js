@@ -84,7 +84,8 @@ function showToast(message) {
   toast.textContent = message;
   toast.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+  const visibleFor = Math.min(7500, Math.max(3000, String(message).length * 32));
+  toastTimer = setTimeout(() => toast.classList.remove("show"), visibleFor);
 }
 
 function setScreen(screen) {
@@ -475,9 +476,21 @@ async function sendCadifyNotification(checkIn) {
       senderEndpoint: subscription?.endpoint || "",
     },
   });
-  if (!result.sentCount) throw new Error("No family phones are enabled yet. Ask them to choose Cadify and enable notifications in Settings.");
+  const sentCount = Number(result.sentCount) || 0;
+  const failedCount = Number(result.failedCount) || 0;
+  const memberCount = Number(result.memberCount) || 0;
+  if (!sentCount) {
+    if (failedCount > 0) {
+      throw new Error(`Cadify found saved family phone registrations, but couldn’t deliver to them. On each receiving phone, open Settings → Cadify notifications and tap “Enable on this phone” again. Check that notifications are allowed and the phone has internet.`);
+    }
+    const onlyThisPhone = Boolean(subscription) && memberCount <= 1;
+    if (onlyThisPhone) {
+      throw new Error("Only this phone is enabled. Cadify doesn’t notify the phone sending the check-in. Enable notifications on at least one other family phone using the same household code.");
+    }
+    throw new Error("No other family phones are registered in this household yet. On each receiving phone, choose Cadify in Settings and tap “Enable on this phone” using the same household code.");
+  }
   prepareHistory(checkIn.text);
-  showToast(`Cadify notified ${result.sentCount} family phone${result.sentCount === 1 ? "" : "s"}.`);
+  showToast(`Cadify notified ${sentCount} family phone${sentCount === 1 ? "" : "s"}.`);
 }
 
 function normalizedTelegramTarget(value) {
