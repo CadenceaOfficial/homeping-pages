@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "HomePing — I’m here",
+  "short_name": "HomePing",
+  "description": "Let home know you made it with one tap.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fa",
+  "theme_color": "#f6f8fb",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

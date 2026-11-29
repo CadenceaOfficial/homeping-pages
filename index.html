@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f8fb" />
+    <meta name="description" content="Let home know you made it with one tap." />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>HomePing — I’m here</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#home" aria-label="HomePing home">
+          <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28s9-8.4 9-16A9 9 0 0 0 7 12c0 7.6 9 16 9 16Z"/><circle cx="16" cy="12" r="3.2"/></svg></span>
+          <span>homeping</span>
+        </a>
+        <button class="icon-button" id="install-button" aria-label="Install HomePing" title="Install app" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
+        </button>
+        <button class="profile-button" id="profile-button" aria-label="Open settings"><span id="profile-initial">Y</span></button>
+      </header>
+
+      <main id="main-content">
+        <section class="screen active" id="screen-home" aria-labelledby="greeting-title">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow" id="today-label">YOUR QUICK CHECK-IN</p>
+              <h1 id="greeting-title">A little peace of mind.</h1>
+              <p class="subheading">Let home know you made it, in one tap.</p>
+            </div>
+            <div class="weather-mark" aria-hidden="true"><span>✦</span><i></i></div>
+          </div>
+
+          <section class="arrival-card" aria-labelledby="arrival-heading">
+            <div class="card-topline">
+              <span class="live-dot" id="connection-dot"></span>
+              <span id="connection-label">WhatsApp is ready</span>
+              <button class="dots-button" id="home-settings" aria-label="Open settings">•••</button>
+            </div>
+            <div class="arrival-copy">
+              <p class="eyebrow light">QUICK CHECK-IN</p>
+              <h2 id="arrival-heading">Made it?</h2>
+              <p id="arrival-description">Open a WhatsApp chat with your check-in ready to send.</p>
+            </div>
+            <button class="ping-button" id="send-button" aria-label="Open WhatsApp with an arrival update">
+              <span class="ping-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28s9-8.4 9-16A9 9 0 0 0 7 12c0 7.6 9 16 9 16Z"/><circle cx="16" cy="12" r="3.2"/></svg></span>
+              <span>I’m here</span>
+            </button>
+            <p class="button-hint" id="button-hint">Choose your Home chat, then tap Send in WhatsApp.</p>
+            <div class="arrival-footer">
+              <div class="footer-place"><span class="small-icon">⌖</span><span id="place-preview">Your saved place</span><button id="edit-place" class="text-action">Edit</button></div>
+              <span class="privacy-hint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 16 4v5c0 4-2.6 7-6 9-3.4-2-6-5-6-9V4l6-2Z"/><path d="m7.5 9.5 1.6 1.6 3.5-3.5"/></svg> You choose the chat</span>
+            </div>
+          </section>
+
+          <div class="home-grid">
+            <button class="small-card destination-card" id="destination-card">
+              <span class="card-icon pin-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+              <span class="small-card-copy"><span class="small-title">Your place</span><strong id="place-card-value">Add a place</strong></span>
+              <span class="chevron">›</span>
+            </button>
+            <button class="small-card family-card" id="family-card">
+              <span class="card-icon family-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><path d="M16 5.3a3 3 0 0 1 0 5.6m2.5 3.3a5 5 0 0 1 2 4.1V20"/></svg></span>
+              <span class="small-card-copy"><span class="small-title">WhatsApp</span><strong id="family-card-value">Choose your Home chat</strong></span>
+              <span class="chevron">›</span>
+            </button>
+          </div>
+
+          <section class="recent-section">
+            <div class="section-heading"><div><p class="eyebrow">ON THIS PHONE</p><h2>Recent check-ins</h2></div><button class="text-action" data-go="activity">See all</button></div>
+            <div id="recent-list" class="recent-list"></div>
+          </section>
+          <aside class="setup-callout" id="setup-callout"><span class="callout-icon">✦</span><div><strong>Quick WhatsApp check-in</strong><p>Your message is prefilled. Remember to tap Send.</p></div><button id="setup-cta" aria-label="Open WhatsApp settings">›</button></aside>
+        </section>
+
+        <section class="screen" id="screen-activity" aria-labelledby="activity-title">
+          <div class="page-heading"><p class="eyebrow">YOUR UPDATES</p><h1 id="activity-title">Activity</h1><p class="subheading">Check-ins prepared on this phone.</p></div>
+          <div id="activity-list" class="activity-list"></div>
+        </section>
+
+        <section class="screen" id="screen-settings" aria-labelledby="settings-title">
+          <div class="page-heading"><p class="eyebrow">MAKE IT YOURS</p><h1 id="settings-title">Settings</h1><p class="subheading">A few small choices, then it’s ready.</p></div>
+          <section class="settings-panel family-settings">
+            <div class="settings-title-row"><span class="card-icon family-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.5a8.5 8.5 0 1 1 16.3-4Z"/><path d="M8 9.2c.8 2.5 2.3 4 4.8 4.8"/></svg></span><div><p class="eyebrow">WHATSAPP CHECK-IN</p><h2>Choose your Home chat</h2></div></div>
+            <p class="panel-copy">Leave the number blank to choose a family group or contact each time. Or save one person’s number to open that chat directly.</p>
+            <label class="field-label" for="sender-name">Your name (optional)</label>
+            <input class="text-input" id="sender-name" maxlength="40" placeholder="e.g. Sam" autocomplete="given-name" />
+            <label class="field-label number-label" for="home-number">Home WhatsApp number (optional)</label>
+            <input class="text-input" id="home-number" type="tel" inputmode="tel" maxlength="20" placeholder="e.g. 919876543210" autocomplete="off" />
+            <p class="form-note">Use country code digits, without +, spaces, or dashes. A saved number opens a one-to-one chat; leave it blank for a family group.</p>
+            <button type="button" class="primary-button settings-save" id="save-home-chat">Save chat settings <span>✓</span></button>
+          </section>
+
+          <section class="settings-panel">
+            <div class="panel-heading"><p class="eyebrow">YOUR CHECK-IN</p><h2>What should it say?</h2></div>
+            <label class="field-label" for="place-input">Saved place name</label>
+            <div class="place-input-wrap"><span>⌖</span><input id="place-input" maxlength="70" placeholder="e.g. At the library" /><button id="save-place" class="text-action">Save</button></div>
+            <p class="form-note">This is a label you choose; it doesn’t use your location.</p>
+            <div class="setting-row"><div><strong>Include place name</strong><p>Add your saved place to the update.</p></div><button class="toggle" id="place-toggle" role="switch" aria-checked="true" aria-label="Include place name"><span></span></button></div>
+            <div class="setting-row"><div><strong>Include the time</strong><p>Use the time on this phone.</p></div><button class="toggle" id="time-toggle" role="switch" aria-checked="true" aria-label="Include the time"><span></span></button></div>
+            <div class="setting-row location-setting"><div><strong>Share exact location</strong><p>Add a map link for this check-in. Off unless you turn it on.</p></div><button class="toggle" id="location-toggle" role="switch" aria-checked="false" aria-label="Share exact location"><span></span></button></div>
+          </section>
+
+          <section class="settings-panel share-panel">
+            <div class="panel-heading"><p class="eyebrow">OPTIONAL</p><h2>Use another app</h2></div>
+            <p class="panel-copy">Open your phone’s share menu if you’d rather send the update another way.</p>
+            <button class="secondary-button full-button" id="share-button">Open share menu <span>↗</span></button>
+          </section>
+          <p class="build-note">HomePing prepares the message. WhatsApp opens it for you to review and send.</p>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="nav-item selected" data-screen="home" aria-current="page"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H4V10"/><path d="M9 20v-6h6v6"/></svg></span><span>Home</span></button>
+        <button class="nav-item" data-screen="activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16"/><path d="m7 15 4-4 3 2 5-6"/></svg></span><span>Activity</span></button>
+        <button class="nav-item" data-screen="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1.9-1.5 2.6-1.4-.6a8 8 0 0 1-1.3.7L16 20h-3l-.4-1.5a8 8 0 0 1-1.4-.6l-1.3.6-1.5-2.6 1.1-.9a7 7 0 0 1 0-1.5l-1.1-.9 1.5-2.6 1.4.6a8 8 0 0 1 1.3-.7L13 8h3l.4 1.5a8 8 0 0 1 1.4.6l1.3-.6 1.5 2.6-1.1.9a7 7 0 0 1-.1 2Z" transform="translate(-2 -2) scale(1.16)"/></svg></span><span>Settings</span></button>
+      </nav>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
